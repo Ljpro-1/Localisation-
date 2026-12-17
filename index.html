@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="mg">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lokalizeo Rapida</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  
+  <!-- ===================== HOME ===================== -->
+  <div id="view-home" class="view view-home">
+    <div class="home-overlay"></div>
+    <div class="home-content">
+      <div class="brand-badge">🚀 Livraison rapide</div>
+      <h1 class="home-title">Lokalizeo Rapida</h1>
+      <p class="home-slogan">Application natao hanamorana ny livraison</p>
+      
+      <div class="home-buttons">
+        <button id="btn-client" class="btn-home btn-client">
+          <span class="btn-icon">📍</span>
+          <span class="btn-text">
+            <strong>Client</strong>
+            <small>Hanome ny toerana sy ny ora</small>
+          </span>
+        </button>
+        
+        <button id="btn-admin" class="btn-home btn-admin">
+          <span class="btn-icon">🛵</span>
+          <span class="btn-text">
+            <strong>Admin / Livreur</strong>
+            <small>Hitantana ny livraison</small>
+          </span>
+        </button>
+        
+        <button id="btn-about" class="btn-home btn-about">
+          <span class="btn-icon">ℹ️</span>
+          <span class="btn-text">
+            <strong>À propos</strong>
+            <small>Fanazavana ny application</small>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ===================== ABOUT (MODAL) ===================== -->
+  <div id="modal-about" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>À propos de Lokalizeo Rapida</h2>
+        <button id="btn-close-about" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>Lokalizeo Rapida</strong> dia application natao
+          hanamorana ny fifandraisana eo amin’ny mpanjifa sy ny mpanao livraison.
+        </p>
+        <p>
+          Ho an’ny <strong>mpanjifa</strong> : afaka manoratra ny anarany, ny
+           numéro téléphone, ny ora tiany hanaovana ny livraison, ary ny
+          toerana  misy azy amin’ny alalan’ny GPS sy ny sarintany zanabolana
+          (satellite). Azo atao koa ny <strong>mikaroka</strong> ny anaran’ny
+          quartier na ny arabe mba hahitana ny toerana haingana, avy eo
+          manindry eo amin’ny sarintany. Misy anao. ny « famatarana manokana »
+          (ohatra : tafo mena, varavarana maintso) mba hanampiana ny mpanao
+          livraison hahita ny toerana.
+        </p>
+        <p>
+          Ho an’ny <strong>mpanao livraison / admin</strong> : manana tableau 
+          fandrindrana ny livraison rehetra izy io — fanaraha-maso ny status 
+          (livré na mbola miandry, ahitana ny cordonnées an'ny client izay mampihena 90% ny antso an- téléphone, ary fanesorana ireo livraison efa tsy ilaina. Misy koa ny 
+          (diagramme) mampiseho ny isan’ny livraison vita sy mbola miandry.
+        </p>
+        <p>
+          <strong>Tsotra, haingana ary azo antoka</strong> — izay no tanjon’i
+          Lokalizeo Rapida.
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ===================== CLIENT ===================== -->
+  <div id="view-client" class="view hidden">
+    <div class="page-container">
+      <button id="btn-back-client" class="btn-back">← Retour</button>
+      
+      <div class="page-header">
+        <h1 class="title">Lokalizeo Rapida</h1>
+        <p class="slogan">Enregistrez vos coordonnées de livraison</p>
+      </div>
+      
+      <form id="client-form" class="card">
+        <div class="form-group">
+          <label for="nom">Anarana feno *</label>
+          <input type="text" id="nom" required placeholder="Ex: Jean Rakoto">
+        </div>
+        
+        <div class="form-group">
+          <label for="telephone">Numéro téléphone *</label>
+          <input type="tel" id="telephone" required placeholder="Ex: 0341234567">
+        </div>
+        
+        <div class="form-group">
+          <label for="ora">Ora tiana hanaovana ny livraison *</label>
+          <input type="text" id="ora" required placeholder="Ex: maraina @ 10h-12h">
+        </div>
+        
+        <div class="form-group">
+          <label>Localisation *</label>
+          <button type="button" id="btn-geoloc" class="btn-secondary">
+            📍 Activer la géolocalisation
+          </button>
+          <p class="hint">
+            Ny GPS dia manome ny toerana eo ho eo (100 m). Avy eo, tsindrio
+            mivantana eo amin’ny sarintany na ampiasao ny fikarohana (search)
+            hahitanao ny toerana marina misy anao.
+          </p>
+          
+          <div id="client-map-container" class="map-container hidden">
+            
+            <!-- Barre de recherche -->
+            <div class="map-search">
+              <span class="map-search-icon">🔍</span>
+              <input type="text" id="map-search-input" placeholder="Rechercher un quartier, une rue..." autocomplete="off" autocorrect="off" spellcheck="false">
+              <button type="button" id="map-search-clear" class="map-search-clear" title="Effacer">✕</button>
+            </div>
+            
+            <!-- Résultats de recherche -->
+            <ul id="map-search-results" class="map-search-results hidden"></ul>
+            
+            <div id="client-map"></div>
+            <p id="coords-info" class="coords-info">
+              Tsindrio eo amin’ny sarintany ny toerana misy anao
+            </p>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="marika">Famatarana manokana</label>
+          <input type="text" id="marika" placeholder="Ex: tafo mena, varavarana maintso...">
+        </div>
+        
+        <button type="submit" class="btn-primary" id="btn-submit">Envoyer</button>
+      </form>
+      
+      <div id="confirmation" class="card confirmation hidden">
+        <div class="confirmation-icon">✓</div>
+        <h2>Voaray tsara ny coordonnées anao, misaotra</h2>
+        <button id="btn-nouvelle" class="btn-secondary">Nouvelle livraison</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ===================== ADMIN LOGIN ===================== -->
+  <div id="view-admin-login" class="view hidden">
+    <div class="page-container narrow">
+      <button id="btn-back-login" class="btn-back">← Retour</button>
+      
+      <div class="page-header">
+        <h1 class="title">Lokalizeo Rapida</h1>
+        <h2 class="subtitle">Espace Admin</h2>
+      </div>
+      
+      <form id="login-form" class="card">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <input type="password" id="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary">Se connecter</button>
+        <p id="login-error" class="error hidden"></p>
+      </form>
+    </div>
+  </div>
+  
+  <!-- ===================== ADMIN DASHBOARD ===================== -->
+  <div id="view-admin" class="view hidden">
+    <div class="admin-header">
+      <h1 class="title">Lokalizeo Rapida — Admin</h1>
+      <div class="admin-actions">
+        <span id="admin-user"></span>
+        <button id="btn-logout" class="btn-secondary">Déconnexion</button>
+      </div>
+    </div>
+    
+    <div class="admin-container">
+      
+      <section class="card">
+        <h2>Livraisons</h2>
+        <div class="table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Anarana feno</th>
+                <th>Numéro téléphone</th>
+                <th>Ora</th>
+                <th>Coordonnées</th>
+                <th>Marika</th>
+                <th>Entana</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-livraisons"></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <section class="dashboard">
+        <div class="stat-card stat-livre">
+          <div class="stat-number" id="stat-livre">0</div>
+          <div class="stat-label">Livré</div>
+        </div>
+        <div class="stat-card stat-attente">
+          <div class="stat-number" id="stat-attente">0</div>
+          <div class="stat-label">Mbola miandry</div>
+        </div>
+        <div class="stat-card stat-chart">
+          <canvas id="chart"></canvas>
+        </div>
+      </section>
+      
+    </div>
+  </div>
+  
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
